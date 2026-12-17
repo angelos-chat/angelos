@@ -3,7 +3,7 @@
 
     uv run --with fonttools --with uharfbuzz assets/branding/generate.py /path/to/Poppins-SemiBold.ttf
 
-The mark is drawn on a 100 unit grid (see README.md). The wordmark is "Angelos" in Poppins SemiBold
+The mark is drawn on a 100 unit grid. The wordmark is "Angelos" in Poppins SemiBold
 (SIL OFL 1.1), shaped with HarfBuzz and written as outlines, so the SVGs need no font at run time.
 """
 import pathlib
@@ -96,17 +96,20 @@ def main():
         "angelos-mark.svg": svg(512, 512, mark(), "0 0 100 100"),
         "angelos-mark-mono.svg": svg(512, 512, mono(), "0 0 100 100"),
     }
-    # Wordmark alone: cap height 100 units, 12 units of air around it.
+    # Wordmark alone: cap height 100 units, 12 units of air around it, below the descender of the "g" too.
     k = 100 / cap
     ww = adv * k
-    files["angelos-wordmark.svg"] = svg(round(ww + 24), 160, f'<path fill="currentColor" transform="translate(12 128) scale({k:.6f})" d="{path}"/>')
+    desc = 40  # the "g" reaches about 39 units below the baseline
+    files["angelos-wordmark.svg"] = svg(round(ww + 24), 128 + desc + 12, f'<path fill="currentColor" transform="translate(12 128) scale({k:.6f})" d="{path}"/>')
     # Lockup: mark 1.6 x cap height, gap a quarter of the mark; on dark it is the bare mark, on light the icon tile.
+    # The canvas runs below the mark far enough to hold the descender.
     m, gap = 160, 40
     word = f'<path fill="{{ink}}" transform="translate({m + gap} {30 + 100}) scale({k:.6f})" d="{path}"/>'
     total = round(m + gap + ww)
-    files["angelos-lockup-dark.svg"] = svg(total, m, f'<g transform="scale({m / 100})">{mark(uid="l")}</g>' + word.format(ink=PAPER))
+    lh = max(m, 130 + desc + 4)
+    files["angelos-lockup-dark.svg"] = svg(total, lh, f'<g transform="scale({m / 100})">{mark(uid="l")}</g>' + word.format(ink=PAPER))
     tile = f'<rect width="{m}" height="{m}" rx="{m * 0.225:g}" fill="{GRAPHITE}"/><g transform="translate({m * 0.1:g} {m * 0.1:g}) scale({m * 0.8 / 100})">{mark(uid="l")}</g>'
-    files["angelos-lockup-light.svg"] = svg(total, m, tile + word.format(ink=GRAPHITE))
+    files["angelos-lockup-light.svg"] = svg(total, lh, tile + word.format(ink=GRAPHITE))
     for name, data in files.items():
         (OUT / name).write_text(data)
         print(name, len(data))
