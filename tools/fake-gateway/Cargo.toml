@@ -1,0 +1,33 @@
+[package]
+name = "fake-gateway"
+version = "0.1.0"
+edition = "2021"
+description = "The core's fake Hermes gateway (core/tests/support/) as a server, for device, JVM and manual tests"
+publish = false
+license = "MIT"
+
+# The library is the core's test support (`src/lib.rs`): its doc comments are not doctests.
+[lib]
+doctest = false
+
+[features]
+# The core needs one TLS stack; these pass the choice through, so workspace-wide
+# `cargo test --no-default-features --features tls-rustls` builds this crate too.
+default = ["tls-native"]
+tls-native = ["hermes-core/tls-native"]
+tls-rustls = ["hermes-core/tls-rustls"]
+
+[dependencies]
+# What `core/tests/support/` uses: the core itself (its listener helpers) and the core's
+# dev-dependencies, at the same versions.
+hermes-core = { path = "../../core", default-features = false }
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = "0.24"
+futures-util = "0.3"
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+flate2 = "1"
+jsonschema = { version = "0.30", default-features = false }
+rcgen = "0.14"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }

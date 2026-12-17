@@ -1,0 +1,138 @@
+[package]
+name = "hermes-core"
+version = "0.1.0"
+edition = "2021"
+description = "Shared Rust core for Angelos (macOS desktop, iOS, Android) exported via UniFFI"
+publish = false
+license = "MIT"
+
+[lib]
+name = "hermes_core"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+# Generates Swift / Kotlin bindings: `cargo run --bin uniffi-bindgen -- generate --library <lib> --language swift --out-dir <dir>`
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+[[bin]]
+# Writes the design tokens (`src/design/tokens.rs`) as Kotlin / Swift constants: `scripts/generate-design-kit.sh`
+name = "design-kit"
+path = "src/bin/design-kit.rs"
+
+[features]
+# The TLS stack of the gateway sockets and REST requests (`src/tls.rs`). macOS uses `tls-native`
+# (the Security framework); Android builds `--no-default-features --features tls-rustls` (rustls
+# with the platform verifier, so the OS trust store decides). With both on, rustls is used.
+default = ["tls-native", "code-langs"]
+tls-native =["tokio-tungstenite/native-tls", "reqwest/native-tls", "dep:native-tls", "dep:tokio-native-tls"]
+# `__rustls-tls` is tokio-tungstenite's rustls stack without a bundled root store: the connector
+# is always passed in (`tls::connect_websocket`), so neither root-store feature would be used.
+tls-rustls = [
+    "tokio-tungstenite/__rustls-tls",
+    "reqwest/rustls-tls-manual-roots-no-provider",
+    "dep:rustls",
+    "dep:tokio-rustls",
+    "dep:rustls-platform-verifier",
+    "dep:jni",
+]
+# The code view's grammars (`src/code_view.rs`), one feature per language so each app can choose
+# its set; a language whose feature is off is highlighted by the line tokenizer
+# (`highlight_syntax`'s rules) instead. Measured on arm64 Android (`android` profile, stripped),
+# all of them add about 16 MB to the `.so`: Swift 4.2 MB, Kotlin 3.4, TypeScript 2.8, Bash 1.4,
+# Rust 1.1, Markdown 0.8, Python 0.5, JavaScript 0.4, the others less. `code-langs` is in
+# `default` so the core's own tests and the iOS XCFramework (a default build) have every
+# language; the desktop and Android builds turn the defaults off and name their features.
+code-langs = [
+    "lang-html",
+    "lang-css",
+    "lang-javascript",
+    "lang-typescript",
+    "lang-json",
+    "lang-python",
+    "lang-rust",
+    "lang-swift",
+    "lang-kotlin",
+    "lang-bash",
+    "lang-markdown",
+    "lang-yaml",
+    "lang-toml",
+]
+# The tree-sitter runtime and highlighter, without a grammar; every `lang-*` feature turns it on.
+code-engine = ["dep:tree-sitter", "dep:tree-sitter-highlight"]
+lang-html = ["code-engine", "dep:tree-sitter-html"]
+lang-css = ["code-engine", "dep:tree-sitter-css"]
+lang-javascript = ["code-engine", "dep:tree-sitter-javascript"]
+# TypeScript and TSX; their highlights extend JavaScript's query (only the query text is used).
+lang-typescript = ["code-engine", "dep:tree-sitter-typescript", "dep:tree-sitter-javascript"]
+lang-json = ["code-engine", "dep:tree-sitter-json"]
+lang-python = ["code-engine", "dep:tree-sitter-python"]
+lang-rust = ["code-engine", "dep:tree-sitter-rust"]
+lang-swift = ["code-engine", "dep:tree-sitter-swift"]
+# tree-sitter-kotlin-ng ships no highlight query; ours is `queries/kotlin/highlights.scm`.
+lang-kotlin = ["code-engine", "dep:tree-sitter-kotlin-ng"]
+lang-bash = ["code-engine", "dep:tree-sitter-bash"]
+lang-markdown = ["code-engine", "dep:tree-sitter-md"]
+lang-yaml = ["code-engine", "dep:tree-sitter-yaml"]
+lang-toml = ["code-engine", "dep:tree-sitter-toml-ng"]
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = "0.24"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+regex = "1"
+icu_properties = "2.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uniffi = { version = "0.28", features = ["tokio", "cli"] }
+url = "2"
+rand = "0.8"
+russh = { version = "=0.65.2", default-features = false, features = ["ring", "rsa"] }
+zeroize = "1"
+# Inspect password-based encryption parameters before russh unlocks a PEM key.
+pkcs8 = { version = "0.11", features = ["encryption", "pem"] }
+ring = "0.17"
+bytes = "1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+# Bot Screen: ZRLE rectangles are zlib (one stream per RFB connection). Default backend: miniz_oxide (pure Rust).
+flate2 = "1"
+# `ring` is the one crypto provider: it cross-compiles with the NDK's clang alone (no cmake).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"], optional = true }
+native-tls = { version = "0.2", optional = true }
+tokio-native-tls = { version = "0.3", optional = true }
+tokio-rustls = { version = "0.26", default-features = false, optional = true }
+rustls-platform-verifier = { version = "0.6", optional = true }
+# The code view (features `code-engine`, `lang-*` above). All MIT, all C (no C++ scanner); never
+# tree-sitter's `wasm` feature (wasmtime).
+tree-sitter = { version = "0.27", optional = true }
+tree-sitter-highlight = { version = "0.27", optional = true }
+tree-sitter-html = { version = "0.23", optional = true }
+tree-sitter-css = { version = "0.25", optional = true }
+tree-sitter-javascript = { version = "0.25", optional = true }
+tree-sitter-typescript = { version = "0.23", optional = true }
+tree-sitter-json = { version = "0.24", optional = true }
+tree-sitter-python = { version = "0.25", optional = true }
+tree-sitter-rust = { version = "0.24", optional = true }
+tree-sitter-swift = { version = "0.7", optional = true }
+tree-sitter-kotlin-ng = { version = "1.1", optional = true }
+tree-sitter-bash = { version = "0.25", optional = true }
+tree-sitter-md = { version = "0.5", default-features = false, optional = true }
+tree-sitter-yaml = { version = "0.7", optional = true }
+tree-sitter-toml-ng = { version = "0.7", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# The platform verifier's one-time JNI set-up (`tls::android`); the version rustls-platform-verifier uses.
+jni = { version = "0.21", default-features = false, optional = true }
+
+[dev-dependencies]
+jsonschema = { version = "0.30", default-features = false }
+# The TLS fake (`tests/support/tls.rs`): a test CA and a TLS terminator in front of the fake gateway.
+rcgen = "0.14"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }

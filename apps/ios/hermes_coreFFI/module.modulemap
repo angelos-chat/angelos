@@ -1,0 +1,5 @@
+module hermes_coreFFI {
+    header "hermes_coreFFI.h"
+    link "hermes_core"
+    export *
+}

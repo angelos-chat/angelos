@@ -1,0 +1,3 @@
+# GPUI tracks the newest stable Rust; this matches the pinned Zed commit.
+[toolchain]
+channel = "1.100.0"

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>tech.route.angelos.p2p-pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hermes-p2p</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>tech.route.angelos.share-handoff</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>angelos</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSAccentColorName</key>
+	<string>AccentColor</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_angelos-probe._tcp</string>
+	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>GoogleSans-Regular.ttf</string>
+		<string>GoogleSans-Italic.ttf</string>
+		<string>GoogleSans-Medium.ttf</string>
+		<string>GoogleSans-MediumItalic.ttf</string>
+		<string>GoogleSans-SemiBold.ttf</string>
+		<string>GoogleSans-SemiBoldItalic.ttf</string>
+		<string>GoogleSans-Bold.ttf</string>
+		<string>JetBrainsMono-Regular.ttf</string>
+		<string>JetBrainsMono-Italic.ttf</string>
+		<string>JetBrainsMono-Medium.ttf</string>
+		<string>JetBrainsMono-Bold.ttf</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,4 @@
+# The Gradle wrapper's scripts, as Gradle's own projects mark them.
+/gradlew        text eol=lf
+*.bat           text eol=crlf
+*.jar           binary

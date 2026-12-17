@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#141416</color>
+    <!-- Mirrors BrandLightColorScheme.primary ("Crisp Cobalt Accent") in designsystem/AngelosTheme.kt. -->
+    <color name="notification_accent">#2563EB</color>
+</resources>

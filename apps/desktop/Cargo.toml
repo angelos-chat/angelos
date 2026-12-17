@@ -1,0 +1,55 @@
+# GPUI stays outside the shared core and mobile workspace.
+[workspace]
+
+[package]
+name = "hermes-desktop"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[features]
+# Developer only: `HERMES_DESKTOP_SNAPSHOT=DIR` saves pictures of the window, then quits.
+snapshots = ["gpui/test-support", "gpui_platform/test-support"]
+
+[dependencies]
+base64 = "0.22"
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "bitflags", "NSApplication", "NSAlert", "NSBitmapImageRep", "NSButton", "NSCell", "NSControl", "NSGraphics", "NSImageRep", "NSPanel", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSRunningApplication", "NSSecureTextField", "NSTextField", "NSView", "NSWindow", "NSDockTile", "NSWorkspace", "NSAccessibility", "NSAccessibilityConstants", "NSAccessibilityProtocols", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSEnumerator", "NSError", "NSNotification", "NSObject", "NSOperation", "NSPathUtilities", "NSString", "NSTimeZone", "NSURL", "NSURLRequest", "NSURLResponse", "NSValue"] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "block2", "UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationSound", "UNNotificationTrigger", "UNNotification", "UNNotificationResponse", "UNNotificationSettings"] }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
+rqrr = "=0.11.0"
+zeroize = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+security-framework = { version = "3", features = ["OSX_10_15"] }
+mime_guess = "2"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+png = "0.18"
+gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["runtime_shaders", "font-kit"] }
+hermes-core = { path = "../../core", default-features = false, features = ["tls-native", "code-langs"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+tempfile = "3"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
+unicode-segmentation = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dispatch2 = { version = "=0.3.1", default-features = false, features = ["std", "alloc", "objc2"] }
+objc2-av-foundation = { version = "=0.3.2", default-features = false, features = ["std", "AVAnimation", "AVCaptureDevice", "AVCaptureInput", "AVCaptureOutput", "AVCaptureOutputBase", "AVCaptureSession", "AVCaptureSessionPreset", "AVCaptureVideoDataOutput", "AVCaptureVideoPreviewLayer", "AVMediaFormat", "block2", "dispatch2", "objc2-core-media", "objc2-quartz-core"] }
+objc2-core-media = { version = "=0.3.2", default-features = false, features = ["std", "CMSampleBuffer", "objc2", "objc2-core-video"] }
+objc2-core-video = { version = "=0.3.2", default-features = false, features = ["std", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "objc2"] }
+objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CALayer", "bitflags", "objc2-core-foundation"] }
+objc2-vision = { version = "=0.3.2", default-features = false, features = ["std", "VNDetectBarcodesRequest", "VNObservation", "VNRequest", "VNRequestHandler", "VNTypes", "objc2-core-video"] }
+objc2-web-kit = { version = "=0.3.2", default-features = false, features = ["std", "block2", "objc2-app-kit", "objc2-core-foundation", "WKFrameInfo", "WKNavigation", "WKNavigationAction", "WKNavigationDelegate", "WKNavigationResponse", "WKPreferences", "WKUIDelegate", "WKURLSchemeHandler", "WKURLSchemeTask", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore", "WKWindowFeatures"] }
+
+# The window tests drive the real window without a screen.
+[dev-dependencies]
+gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["test-support"] }
+
+[patch.crates-io]
+async-task = { git = "https://github.com/smol-rs/async-task", rev = "41fd3359c75e221bd8b187a8ee361aa309c1714c" }

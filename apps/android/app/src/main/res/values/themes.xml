@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind Compose (and the system splash screen): Compose draws the Material 3
+         theme itself (designsystem). -->
+    <style name="Theme.Angelos" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

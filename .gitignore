@@ -1,0 +1,40 @@
+# Rust (Cargo.lock is committed: every platform builds the same reviewed versions)
+**/target/
+**/*.rs.bk
+
+# macOS / Xcode
+.DS_Store
+**/.build/
+**/DerivedData/
+*.xcuserstate
+*.xcuserdata/
+
+# Android / Gradle (.kotlin/: the Kotlin compiler's session files)
+.gradle/
+.kotlin/
+**/build/
+*.apk
+*.aab
+local.properties
+# Signing keys and their passwords stay with the owner, never in the repository.
+*.jks
+*.keystore
+keystore.properties
+
+# IDEs & General
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+
+# iOS app: the Rust core as an XCFramework, built by scripts/build-ios-xcframework.sh
+apps/ios/RustCore/
+
+# Shared Bare Kit P2P worklet: installed deps and built bundles (never committed)
+p2p-worklet/node_modules/
+p2p-worklet/dist/
+
+# JVM crash logs
+hs_err_pid*.log

@@ -1,0 +1,17 @@
+{
+  "version": "1.40.0",
+  "runtimes": {
+    "darwin-arm64": {
+      "package": "bare-runtime-darwin-arm64",
+      "bin": "bin/bare",
+      "lipoArch": "arm64",
+      "sha256": "c5502777291b17693b2b6a7e19397eec6c3ec5f9c1bc404c8e4b76267d17fca2"
+    },
+    "darwin-x64": {
+      "package": "bare-runtime-darwin-x64",
+      "bin": "bin/bare",
+      "lipoArch": "x86_64",
+      "sha256": "f8c25fafbc91e7caa769759aabd561486de575522c8f1a625c2d241656ddea83"
+    }
+  }
+}

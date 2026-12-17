@@ -1,0 +1,33 @@
+# The desktop app's files that use neither GPUI nor AppKit (`../src`), compiled as they are and
+# tested on any Unix: the P2P worklet's process transport, the P2P Settings words, the lifecycle's
+# route check and the Direct address rules. The app builds the same files; this crate only lets
+# a machine without macOS check them. Run it from the repository root (so the desktop's pinned
+# toolchain does not apply), with `node` on PATH and `p2p-worklet/node_modules` installed:
+#
+#   cargo test --manifest-path apps/desktop/portable/Cargo.toml
+[workspace]
+
+[package]
+name = "hermes-desktop-portable"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+hermes-core = { path = "../../../core" }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
+png = "0.18"
+rqrr = "=0.11.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "sync"] }
+zeroize = "1"
+
+[dev-dependencies]
+# The core's fake gateway (`tools/fake-gateway`, the one the app's live tests run), in process for
+# the Settings pages read from a gateway.
+fake-gateway = { path = "../../../tools/fake-gateway" }
+# The desktop's Markdown parser (`markdown.rs` needs GPUI), for the reply tests' parse.
+pulldown-cmark = { version = "0.13", default-features = false }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }

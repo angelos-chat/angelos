@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["core", "tools/fake-gateway"]
+
+# The Android `.so`, built by Gradle as
+# `cargo ndk … rustc --lib --crate-type cdylib --profile android …`: the cdylib alone, so neither
+# the `uniffi-bindgen` binary nor the static library is built for each ABI. No LTO: measured at
+# A0 (arm64-v8a, cdylib only), it saved 16 KB of 9.7 MB and cost 21 s on a clean build and 40 s
+# on a rebuild after a core change, per ABI. UniFFI turns a panic into an error at the boundary,
+# so panics unwind. macOS keeps Cargo's default release profile.
+[profile.android]
+inherits = "release"
+codegen-units = 1
+strip = true
+panic = "unwind"

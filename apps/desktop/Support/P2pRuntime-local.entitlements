@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- As P2pRuntime.entitlements, for builds signed with a local identity or ad hoc. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <!-- Such a signature has no Team ID, so library validation would refuse the addons it
+         signed. Developer ID builds keep library validation on. -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+</dict>
+</plist>

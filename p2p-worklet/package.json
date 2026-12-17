@@ -1,0 +1,25 @@
+{
+  "name": "hermes-p2p-worklet",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Shared HyperDHT P2P worklet for Angelos (macOS desktop, iOS, Android)",
+  "type": "module",
+  "main": "src/index.cjs",
+  "scripts": {
+    "test": "node --test test/protocol.test.mjs test/worklet-unit.test.mjs test/stdio-entry.test.mjs test/build-script.test.mjs test/worklet-testnet.test.mjs test/cross-repo-e2e.test.mjs"
+  },
+  "dependencies": {
+    "b4a": "1.9.0",
+    "bare-pipe": "4.4.2",
+    "hyperdht": "6.37.0"
+  },
+  "optionalDependencies": {
+    "bare-runtime-darwin-arm64": "1.40.0",
+    "bare-runtime-darwin-x64": "1.40.0"
+  },
+  "devDependencies": {
+    "bare-link": "4.5.0",
+    "bare-pack": "3.4.0"
+  }
+}

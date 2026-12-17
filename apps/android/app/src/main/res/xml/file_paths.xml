@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the FileProvider may serve: only cacheDir/shared/, where a message's file is copied when the
+     user shares it, and filesDir/downloads/, where a message's file is downloaded to open it with
+     another app (platform/SharedFiles.kt). Nothing else of the app's storage is reachable. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+    <files-path name="downloads" path="downloads/" />
+</paths>

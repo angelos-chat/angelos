@@ -1,0 +1,11 @@
+# UniFFI binding options (read by `uniffi-bindgen generate --library`). The Swift bindings take
+# none. The Kotlin file is platform-neutral (none of UniFFI's Android-only options), because the
+# same file runs on the host JVM in tests and on the device: `java.lang.ref.Cleaner` exists on
+# both (Android API 33 and later).
+
+[bindings.kotlin]
+package_name = "tech.route.angelos.android.core"
+# Records are values (`val` fields), as Swift structs are: state is changed by copying.
+generate_immutable_records = true
+# Kotlin 1.9 or later: enums use `entries` rather than `values()`.
+kotlin_target_version = "2.4.21"

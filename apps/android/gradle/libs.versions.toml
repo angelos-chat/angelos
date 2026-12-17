@@ -1,0 +1,66 @@
+# Every version the Android build uses, pinned (ANDROID-PLAN §5). Newest stable releases on
+# 2026-11-17 (Google Maven, Maven Central); upgrades are changes of their own.
+
+[versions]
+agp = "9.5.1"
+kotlin = "2.4.21"
+coroutines = "1.11.0"
+# The BOM decides every androidx.compose version, Material 3 included: Compose 1.13.0,
+# material3 and material3-adaptive-navigation-suite 1.5.0 (Material 3 Expressive), material3-adaptive 1.3.0,
+# material-icons-core 1.7.8. Nothing below overrides it.
+composeBom = "2026.11.01"
+activityCompose = "1.13.0"
+lifecycle = "2.11.0"
+coreKtx = "1.19.1"
+navigation3 = "1.2.1"
+# Custom Tabs for OAuth sign-in in the user's browser, never a WebView (ANDROID-PLAN §1.2).
+browser = "1.10.0"
+jna = "5.19.1"
+junit = "4.13.2"
+androidxTestExtJunit = "1.1.5"
+androidxTestRunner = "1.5.0"
+robolectric = "4.18"
+# The Kotlin half of rustls-platform-verifier, shipped inside its crate
+# (rustls-platform-verifier-android 0.1.1, held by Cargo.lock); settings.gradle.kts finds it.
+rustlsPlatformVerifier = "0.1.1"
+# Bare Kit (QuickJS runtime) for native P2P HyperDHT worklet (N1); JitPack-pinned via verification-metadata.xml.
+bareKitKotlin = "v0.2.9"
+# Pure-Java QR decoder (no Google Play Services; Apache-2.0) and Jetpack CameraX (16 KB-aligned since 1.4.0; Apache-2.0).
+zxingCore = "3.5.4"
+camerax = "1.7.0"
+
+[libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }
+compose-material3-adaptive = { module = "androidx.compose.material3.adaptive:adaptive" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+rustls-platform-verifier = { module = "rustls:rustls-platform-verifier", version.ref = "rustlsPlatformVerifier" }
+bare-kit-kotlin-quickjs = { module = "com.github.holepunchto.bare-kit-kotlin:bare-kit-kotlin-quickjs", version.ref = "bareKitKotlin" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxingCore" }
+androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camerax" }
+junit = { module = "junit:junit", version.ref = "junit" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExtJunit" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+android-lint = { id = "com.android.lint", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

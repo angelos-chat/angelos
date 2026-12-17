@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Governs the platform's own networking (WebView, Java sockets) and the trust anchors Android's
+     certificate verifier uses, which the core's TLS asks through rustls-platform-verifier
+     (ANDROID-PLAN §3.7). The core's own sockets are not cleartext-checked by it, so a ws:// gateway
+     on the LAN stays possible, as on macOS. -->
+<network-security-config>
+    <!-- System CAs only: a CA a user or an MDM installed cannot intercept
+         gateway traffic. A gateway signed by a private CA gets a per-gateway pinned CA in the core
+         (A1). -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Cleartext only to this device: preview forwards and a gateway that runs here. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+    <!-- Debuggable builds only: user-installed CAs too, for testing against a private CA. -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

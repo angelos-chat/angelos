@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint findings kept on purpose (lint runs with warningsAsErrors), each with its reason. -->
+<lint>
+    <!-- The store listing's and the About screen's name and disclaimer (question 7); the About
+         screen comes with Settings. -->
+    <issue id="UnusedResources">
+        <ignore regexp="R\.string\.(app_full_name|app_disclaimer)" />
+    </issue>
+    <!-- The launcher icons stay as they are: the adaptive icon in mipmap-anydpi-v26 (which every
+         API 35 device uses) beside the legacy PNGs, and no themed (monochrome) layer yet, which is
+         a design change of its own. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+    <issue id="MonochromeLauncherIcon">
+        <ignore path="src/main/res/mipmap-anydpi-v26/ic_launcher.xml" />
+    </issue>
+</lint>

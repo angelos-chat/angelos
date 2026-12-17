@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- REQUEST_INSTALL_PACKAGES is left out for now: Google Play needs a declaration with a video
+         for it. Without it the system installer refuses an APK from a chat without a word, so the
+         app offers Share for it instead (SharedFiles.mayInstallPackages). To add it again, put back
+         <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /> and declare
+         it in Play Console (App content > Sensitive app permissions). -->
+    <!-- Camera is requested lazily only when the user taps Scan QR (D8). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- Nothing is backed up or transferred in the first release (ANDROID-PLAN §3.11):
+         allowBackup="false" plus dataExtractionRules excluding everything from both cloud backup
+         and device-to-device transfer, and the registry/secrets live in noBackupFilesDir.
+         Cleartext only to this device (WebView previews, a gateway that runs here):
+         network_security_config.xml, which governs the platform's own networking only. -->
+    <application
+        android:name=".HermesApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Angelos">
+
+        <!-- Launcher entry point. It handles size, layout and orientation changes itself, so
+             resizing, folding and rotating keep what is on screen (ANDROID-PLAN §4.2). -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Ephemeral deep-link trampoline for hermes-p2p://... OS links (D1, D2, D8).
+             Matches any host under the hermes-p2p scheme so unknown future hosts (e.g.
+             hermes-p2p://v2pair?code=...) reach core's parse_p2p_pair_link and surface
+             unsupported_link ("Update Angelos").
+             Note: Android's IntentFilter scheme matching is case-sensitive, so uppercase schemes
+             such as HERMES-P2P://... are not dispatched by the OS (the CLI always emits lowercase,
+             and in-app QR scan, photo import, and paste remain ASCII case-insensitive per D1).
+             Parses the URI into the in-memory single-slot inbox, launches MainActivity with an
+             explicit secret-free intent, and finishes in onCreate() so the bearer URI never enters
+             MainActivity's persisted task / Recents record. -->
+        <activity
+            android:name=".PairLinkActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hermes-p2p" />
+            </intent-filter>
+        </activity>
+
+        <!-- Ephemeral share trampoline (privacy-first: no Direct Share or sharing shortcuts).
+             Copies incoming content:// streams into app-private cache on Dispatchers.IO while
+             the temporary grant is held, drops URIs, puts the payload in
+             HermesApplication.shareInbox, launches MainActivity with an explicit URI-free
+             intent, and finishes. Uses Translucent.NoTitleBar (not NoDisplay) so the async
+             copy completes before finish(). -->
+        <activity
+            android:name=".ShareTargetActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Bot Screen, one per bot in its own task (a document keyed by the bot's data URI), so it
+             can sit beside the chat in split screen or a desktop window (ANDROID-PLAN §4.3, A9).
+             Not exported: only the app opens it. -->
+        <activity
+            android:name=".BotScreenActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:label="@string/screen_label"
+            android:resizeableActivity="true" />
+
+        <!-- Keeps the process and network alive while a turn runs or a request waits in the
+             background (dataSync), and while the bot relay or "Stay connected for notifications"
+             is switched on (specialUse), passing
+             only the types it needs at each startForeground (ANDROID-PLAN §3.12, §7.2 A4, A9).
+             Not exported. -->
+        <service
+            android:name=".platform.ActiveWorkService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a connection to the user's own Hermes gateways, to notify replies and requests or relay messages between them, while the user keeps that switched on" />
+        </service>
+
+        <!-- Starts the connection again after a reboot when "Stay connected for notifications" is on
+             (platform/BootReceiver.kt). BOOT_COMPLETED is a protected broadcast: only the system
+             sends it, so exporting the receiver opens nothing else. -->
+        <receiver
+            android:name=".platform.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Answers an approval from its notification's action (Approve-like choices need the device
+             unlocked; Reject does not). Not exported: only this app's immutable, explicit
+             PendingIntents reach it, carrying ids only (platform/PromptActionReceiver.kt). -->
+        <receiver
+            android:name=".platform.PromptActionReceiver"
+            android:exported="false" />
+
+        <!-- Shares or opens a message's file with the app the user picks: only cacheDir/shared/ and
+             filesDir/downloads/ (xml/file_paths.xml), read-only, through a temporary grant. Not exported. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Compose brings androidx.profileinstaller (at run time only, so lint's class check
+             cannot see it), whose receiver is exported for baseline-profile tooling. Nothing uses
+             it before A13's baseline profile. -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+    </application>
+</manifest>
