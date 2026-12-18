@@ -35,7 +35,7 @@ jobs:
       # Two core tests run the real P2P worklet under Node, so its packages must be installed.
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: p2p-worklet/package-lock.json
       - name: Install the worklet's packages
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: p2p-worklet/package-lock.json
       - run: npm ci --ignore-scripts

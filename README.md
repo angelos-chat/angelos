@@ -112,7 +112,7 @@ The three apps share one Rust core (`core/`), exported to Kotlin and Swift with 
 | `tools/fake-gateway/` | A fake gateway for tests and manual runs. |
 | `scripts/` | Binding generators and the worklet and iOS framework builds. |
 
-Everything needs a Rust toolchain (`rustup`) and Node.js 20 or later.
+Everything needs a Rust toolchain (`rustup`) and Node.js 26 or later.
 
 **Core and worklet tests** (any host):
 

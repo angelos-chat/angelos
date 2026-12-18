@@ -2,7 +2,7 @@
 # Build the Rust core for iOS and package it as apps/ios/RustCore/hermes_core.xcframework, which
 # the Xcode project (apps/ios/Angelos.xcodeproj) links; then the P2P worklet the app also needs
 # (p2p-worklet/dist/ios: the bundle and its addons as .xcframeworks, scripts/build-p2p-worklet.sh
-# --target ios, which needs Node.js 20 or later on PATH). macOS with Xcode only: the iOS SDKs come
+# --target ios, which needs Node.js 26 or later on PATH). macOS with Xcode only: the iOS SDKs come
 # with Xcode, not with the Command Line Tools.
 #
 #   scripts/build-ios-xcframework.sh           release build: iPhone + Apple-silicon Simulator

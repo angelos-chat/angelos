@@ -9,7 +9,7 @@
 #   scripts/build-p2p-worklet.sh --check --out-bundle <file>
 #
 # Skips `npm ci` when `p2p-worklet/node_modules` already matches `p2p-worklet/package-lock.json`.
-# Never commits built bundles or `node_modules`. Requires Node.js 20+ on PATH. The iOS app builds
+# Never commits built bundles or `node_modules`. Requires Node.js 26+ on PATH. The iOS app builds
 # with p2p-worklet/dist/ios/{p2p-worklet.bundle,addons}.
 #
 # `desktop` is Angelos's macOS GPUI app: the stdio entry packed with its darwin addons beside the
@@ -77,7 +77,7 @@ fi
 [[ -n "$out_bundle" ]] || { echo "missing --out-bundle <file>" >&2; exit 2; }
 
 command -v node >/dev/null 2>&1 || {
-    echo "error: Node.js is required to build p2p-worklet (install Node.js 20+ and put it on PATH)" >&2
+    echo "error: Node.js is required to build p2p-worklet (install Node.js 26+ and put it on PATH)" >&2
     exit 1
 }
 [[ -f "$LOCKFILE" ]] || {
