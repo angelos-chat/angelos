@@ -32,6 +32,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install OpenSSL headers
         run: sudo apt-get update && sudo apt-get install -y libssl-dev pkg-config
+      # Two core tests run the real P2P worklet under Node, so its packages must be installed.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: p2p-worklet/package-lock.json
+      - name: Install the worklet's packages
+        run: npm ci --ignore-scripts
+        working-directory: p2p-worklet
       - name: Test
         run: cargo test --locked
       - name: Design tokens are current
