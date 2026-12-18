@@ -16,8 +16,18 @@ jobs:
   core:
     name: Rust core
     runs-on: ubuntu-latest
+    env:
+      # The core has about 40 integration test binaries, each linking the whole core with its syntax
+      # grammars. With debug info they fill the runner's disk, so CI builds them without it.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
-      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install OpenSSL headers
@@ -26,6 +36,9 @@ jobs:
         run: cargo test --locked
       - name: Design tokens are current
         run: scripts/generate-design-kit.sh --check
+      - name: Disk left
+        if: always()
+        run: df -h /
 
   worklet:
     name: P2P worklet
@@ -34,10 +47,10 @@ jobs:
       run:
         working-directory: p2p-worklet
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: p2p-worklet/package-lock.json
       - run: npm ci --ignore-scripts
